@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/touch_controls/touch_controls.gd" id="1_controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_button.tscn" id="3_button"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_controls")
+
+[node name="SafeArea" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="SafeArea"]
+layout_mode = 1
+anchor_top = 0.35
+anchor_right = 0.45
+anchor_bottom = 1.0
+grow_vertical = 0
+joystick_mode = 1
+joystick_size = 180.0
+tip_size = 80.0
+initial_offset_ratio = Vector2(0.2, 0.75)
+action_left = &"move_left"
+action_right = &"move_right"
+action_up = &"move_up"
+action_down = &"move_down"
+
+[node name="Buttons" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -300.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Attack" parent="SafeArea/Buttons" instance=ExtResource("3_button")]
+custom_minimum_size = Vector2(128, 128)
+offset_left = 202.0
+offset_top = 172.0
+offset_right = 330.0
+offset_bottom = 300.0
+action = &"attack"
+label = "Attack"
+radius = 64.0
+
+[node name="Dodge" parent="SafeArea/Buttons" instance=ExtResource("3_button")]
+offset_left = 82.0
+offset_top = 186.0
+offset_right = 182.0
+offset_bottom = 286.0
+action = &"dodge"
+label = "Dodge"
+
+[node name="Interact" parent="SafeArea/Buttons" instance=ExtResource("3_button")]
+offset_left = 216.0
+offset_top = 52.0
+offset_right = 316.0
+offset_bottom = 152.0
+action = &"interact"
+label = "Use"

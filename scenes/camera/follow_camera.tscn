@@ -4,8 +4,6 @@
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributes_dof"]
 resource_local_to_scene = true
-dof_blur_far_enabled = true
-dof_blur_near_enabled = true
 
 [node name="FollowCamera" type="Camera3D"]
 attributes = SubResource("CameraAttributes_dof")

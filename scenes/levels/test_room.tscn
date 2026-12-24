@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/follow_camera.tscn" id="3_camera"]
 [ext_resource type="PackedScene" path="res://scenes/props/torch/torch.tscn" id="4_torch"]
 [ext_resource type="PackedScene" path="res://scenes/effects/vignette/vignette.tscn" id="5_vignette"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_bounds.tscn" id="6_bounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="7_touch"]
+[ext_resource type="Script" path="res://scripts/room_environment.gd" id="8_env"]
 
 [sub_resource type="Environment" id="Env_room"]
 background_mode = 1
@@ -52,12 +55,12 @@ material = SubResource("Mat_wall")
 
 [node name="WallLeft" parent="Blocks" instance=ExtResource("1_block")]
 position = Vector3(-20.5, 4, 0)
-size = Vector3(1, 8, 30)
+size = Vector3(1, 8, 32)
 material = SubResource("Mat_wall")
 
 [node name="WallRight" parent="Blocks" instance=ExtResource("1_block")]
 position = Vector3(20.5, 4, 0)
-size = Vector3(1, 8, 30)
+size = Vector3(1, 8, 32)
 material = SubResource("Mat_wall")
 
 [node name="WallFront" parent="Blocks" instance=ExtResource("1_block")]
@@ -160,17 +163,20 @@ material = SubResource("Mat_stone")
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.05, 4)
 
-[node name="FollowCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
+[node name="CameraBounds" parent="." instance=ExtResource("6_bounds")]
+size = Vector3(42, 8, 32)
+
+[node name="FollowCamera" parent="." node_paths=PackedStringArray("target", "bounds") instance=ExtResource("3_camera")]
 target = NodePath("../Player")
 tilt = 38.0
 field_of_view = 30.0
 distance = 22.0
-bounds_min = Vector2(-6.5, -14)
-bounds_max = Vector2(6.5, 8)
+bounds = NodePath("../CameraBounds")
 
 [node name="Lighting" type="Node3D" parent="."]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
+script = ExtResource("8_env")
 environment = SubResource("Env_room")
 
 [node name="Sun" type="DirectionalLight3D" parent="Lighting"]
@@ -194,3 +200,5 @@ position = Vector3(14, 1.5, -14.3)
 position = Vector3(-19.3, 0, 4)
 
 [node name="Vignette" parent="." instance=ExtResource("5_vignette")]
+
+[node name="TouchControls" parent="." instance=ExtResource("7_touch")]

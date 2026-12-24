@@ -4,3 +4,6 @@
 
 # Local screenshots for comparing visuals
 screenshots/
+
+# Export output
+build/

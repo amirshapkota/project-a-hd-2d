@@ -28,12 +28,14 @@ const SPRITE_GROUP: StringName = &"hd2d_sprites"
 @export_range(0.0, 30.0, 0.1) var follow_smoothing: float = 6.0
 
 @export_group("Room Bounds")
+## The room's CameraBounds box. The camera keeps all four screen corners on it,
+## worked out live from the screen's aspect ratio and the framing settings above.
+## Leave empty to follow without limits.
+@export var bounds: CameraBounds
+## Untick to see past the bounds while debugging.
 @export var clamp_to_bounds: bool = true
-## Corners of the area the focus point may move in, as world (X, Z).
-## Set min equal to max on an axis to lock the camera on that axis, e.g. when
-## the room is narrower than the view.
-@export var bounds_min: Vector2 = Vector2(-5.0, -5.0)
-@export var bounds_max: Vector2 = Vector2(5.0, 5.0)
+## Shrinks the box slightly so rounding never shows a sliver of the void.
+@export_range(0.0, 2.0, 0.01, "suffix:m") var bounds_margin: float = 0.05
 
 @export_group("Sprites")
 ## Stretch sprites in SPRITE_GROUP vertically by 1/cos(tilt) so they keep their
@@ -52,6 +54,10 @@ const SPRITE_GROUP: StringName = &"hd2d_sprites"
 @export_range(0.01, 30.0, 0.1, "suffix:m") var dof_transition: float = 6.0
 
 var _focus: Vector3
+# The allowed focus area only changes when these inputs do, so it is cached.
+var _area: PackedVector2Array
+var _area_key: Array = []
+var _warned_too_small: bool = false
 
 
 func _ready() -> void:
@@ -61,7 +67,7 @@ func _ready() -> void:
 	if not attributes is CameraAttributesPractical:
 		attributes = CameraAttributesPractical.new()
 	if target != null:
-		_focus = _desired_focus()  # Start on the target instead of swooping in.
+		_focus = _clamp_to_bounds(_desired_focus())  # Start on the target, no swoop.
 	_apply()
 
 
@@ -75,17 +81,109 @@ func _process(delta: float) -> void:
 	else:
 		# Frame-rate independent smoothing (unlike a plain lerp by a fixed factor).
 		_focus = _focus.lerp(desired, 1.0 - exp(-follow_smoothing * delta))
+	# Clamp after smoothing, so the limit also holds the moment the screen is
+	# resized or the player climbs to a different height.
+	_focus = _clamp_to_bounds(_focus)
 	_apply()
 
 
 func _desired_focus() -> Vector3:
 	# The interpolated position is where the target is drawn this frame, between
 	# two physics ticks. global_position would only change on each tick.
-	var focus: Vector3 = target.get_global_transform_interpolated().origin + focus_offset
-	if clamp_to_bounds:
-		focus.x = clampf(focus.x, bounds_min.x, bounds_max.x)
-		focus.z = clampf(focus.z, bounds_min.y, bounds_max.y)
-	return focus
+	return target.get_global_transform_interpolated().origin + focus_offset
+
+
+func _clamp_to_bounds(focus: Vector3) -> Vector3:
+	if not clamp_to_bounds or bounds == null:
+		return focus
+
+	var area: PackedVector2Array = _get_allowed_area(focus.y)
+	var box: AABB = bounds.get_box()
+	var point: Vector2 = Vector2(focus.x, focus.z)
+	if area.is_empty():
+		# The view is bigger than the room on some axis: centre on the room.
+		if not _warned_too_small:
+			push_warning("FollowCamera: '%s' is smaller than the view; centring the camera." % bounds.name)
+			_warned_too_small = true
+		point = Vector2(box.get_center().x, box.get_center().z)
+	elif not Geometry2D.is_point_in_polygon(point, area):
+		point = _closest_point_on_polygon(point, area)
+	return Vector3(point.x, focus.y, point.y)
+
+
+## The area, as world (X, Z) points, that the focus point can move in while all
+## four screen corners still land inside the bounds box. Recomputed only when
+## the screen shape, framing, focus height or box changes.
+func _get_allowed_area(focus_y: float) -> PackedVector2Array:
+	var box: AABB = bounds.get_box().grow(-bounds_margin)
+	var view_size: Vector2 = get_viewport().get_visible_rect().size
+	var key: Array = [box, snappedf(focus_y, 0.01), tilt, field_of_view, distance, view_size, keep_aspect]
+	if key == _area_key:
+		return _area
+	_area_key = key
+	_area = PackedVector2Array()
+
+	var tilt_rad: float = deg_to_rad(tilt)
+	var cam_basis: Basis = Basis.from_euler(Vector3(-tilt_rad, 0.0, 0.0))
+	# Camera position for a focus point at x = z = 0; moving the focus shifts it.
+	var cam_origin: Vector3 = Vector3(0.0, focus_y, 0.0) + Vector3(0.0, sin(tilt_rad), cos(tilt_rad)) * distance
+
+	# `fov` is vertical with Keep Height (the default) and horizontal with Keep Width.
+	var aspect: float = view_size.x / view_size.y
+	var half_w: float = tan(deg_to_rad(field_of_view) * 0.5)
+	var half_h: float = half_w
+	if keep_aspect == KEEP_HEIGHT:
+		half_w *= aspect
+	else:
+		half_h /= aspect
+
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var dir: Vector3 = cam_basis * Vector3(corner.x * half_w, corner.y * half_h, -1.0)
+		var region: PackedVector2Array = _shifts_keeping_ray_in_box(cam_origin, dir, box)
+		if _area.is_empty():
+			_area = region
+		else:
+			var overlap: Array[PackedVector2Array] = Geometry2D.intersect_polygons(_area, region)
+			_area = overlap[0] if overlap.size() == 1 else PackedVector2Array()
+		if _area.is_empty():
+			break
+	return _area
+
+
+## All sideways (X, Z) shifts of the camera that keep the ray `origin + t * dir`
+## hitting the box. The ray is inside the box's height range for a stretch of
+## its length; the shifts that put that stretch over the box's footprint form
+## the footprint rectangle swept along it, which is convex.
+func _shifts_keeping_ray_in_box(origin: Vector3, dir: Vector3, box: AABB) -> PackedVector2Array:
+	if dir.y >= 0.0:
+		return PackedVector2Array()  # Corner looks level or up: never reaches the floor.
+	var t_top: float = maxf((origin.y - box.end.y) / -dir.y, 0.0)
+	var t_floor: float = (origin.y - box.position.y) / -dir.y
+	if t_floor < 0.0:
+		return PackedVector2Array()  # Camera is below the floor.
+
+	var a: Vector2 = Vector2(origin.x + dir.x * t_top, origin.z + dir.z * t_top)
+	var b: Vector2 = Vector2(origin.x + dir.x * t_floor, origin.z + dir.z * t_floor)
+	var lo: Vector2 = Vector2(box.position.x, box.position.z)
+	var hi: Vector2 = Vector2(box.end.x, box.end.z)
+	var points: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in [a, b]:
+		points.append_array([lo - p, Vector2(hi.x, lo.y) - p, hi - p, Vector2(lo.x, hi.y) - p])
+	var hull: PackedVector2Array = Geometry2D.convex_hull(points)
+	hull.remove_at(hull.size() - 1)  # convex_hull repeats the first point at the end.
+	return hull
+
+
+func _closest_point_on_polygon(point: Vector2, polygon: PackedVector2Array) -> Vector2:
+	var best: Vector2 = polygon[0]
+	var best_dist: float = INF
+	for i: int in polygon.size():
+		var on_edge: Vector2 = Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])
+		var dist: float = point.distance_squared_to(on_edge)
+		if dist < best_dist:
+			best_dist = dist
+			best = on_edge
+	return best
 
 
 ## Places the camera on a line rising back from the focus point at the tilt angle.
@@ -110,8 +208,12 @@ func _apply_dof() -> void:
 	var dof: CameraAttributesPractical = attributes as CameraAttributesPractical
 	if dof == null:
 		return
-	dof.dof_blur_far_enabled = dof_enabled
-	dof.dof_blur_near_enabled = dof_enabled
+	# Off on renderers without DOF (the web build), instead of warning every frame.
+	var enabled: bool = dof_enabled and RenderFeatures.supports_dof()
+	dof.dof_blur_far_enabled = enabled
+	dof.dof_blur_near_enabled = enabled
+	if not enabled:
+		return
 	dof.dof_blur_amount = dof_blur_amount
 	dof.dof_blur_far_distance = distance + dof_sharp_range
 	dof.dof_blur_far_transition = dof_transition
