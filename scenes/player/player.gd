@@ -2,6 +2,11 @@ class_name Player
 extends CharacterBody3D
 ## Top-down player movement. Input is read relative to the active camera, so
 ## "move_up" always walks away from it, whatever angle the camera is at.
+##
+## All movement happens in _physics_process, so with physics interpolation on
+## the engine draws the player smoothly between ticks. To move the player
+## instantly (spawns, doors, respawns), use teleport_to() rather than setting
+## the position directly, or it will visibly slide to the new spot.
 
 ## Top speed in metres per second.
 @export var speed: float = 4.0
@@ -31,6 +36,13 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_sprite(input)
+
+
+## Moves the player instantly, without interpolating from the old position.
+func teleport_to(new_position: Vector3) -> void:
+	global_position = new_position
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
 
 
 ## Turns 2D stick/WASD input into a world direction on the ground plane,

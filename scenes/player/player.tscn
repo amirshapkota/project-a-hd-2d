@@ -54,6 +54,7 @@ shape = SubResource("Shape_body")
 offset = Vector2(0, 16)
 pixel_size = 0.0625
 billboard = 2
+shaded = true
 alpha_cut = 1
 texture_filter = 0
 sprite_frames = SubResource("SpriteFrames_player")
