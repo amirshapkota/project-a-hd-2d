@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/parts/block.tscn" id="1_block"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.55, 0.5, 0.42, 1)
@@ -73,6 +74,9 @@ material = SubResource("Mat_stone")
 position = Vector3(4, 0.25, 3)
 size = Vector3(3, 0.5, 2)
 material = SubResource("Mat_stone")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0.05, 1)
 
 [node name="TempCamera" type="Camera3D" parent="."]
 position = Vector3(0, 10, 13)

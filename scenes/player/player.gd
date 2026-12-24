@@ -1,0 +1,62 @@
+class_name Player
+extends CharacterBody3D
+## Top-down player movement. Input is read relative to the active camera, so
+## "move_up" always walks away from it, whatever angle the camera is at.
+
+## Top speed in metres per second.
+@export var speed: float = 4.0
+## How quickly the player reaches top speed, in m/s².
+@export var acceleration: float = 30.0
+## How quickly the player stops when there is no input, in m/s².
+@export var friction: float = 25.0
+
+@onready var _sprite: AnimatedSprite3D = $Sprite
+
+
+func _physics_process(delta: float) -> void:
+	# get_vector applies each action's deadzone and keeps analog stick strength.
+	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var direction: Vector3 = _camera_relative(input)
+
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	if direction != Vector3.ZERO:
+		horizontal = horizontal.move_toward(direction * speed, acceleration * delta)
+	else:
+		horizontal = horizontal.move_toward(Vector3.ZERO, friction * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	move_and_slide()
+	_update_sprite(input)
+
+
+## Turns 2D stick/WASD input into a world direction on the ground plane,
+## using the camera's facing flattened onto XZ.
+func _camera_relative(input: Vector2) -> Vector3:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return Vector3(input.x, 0.0, input.y)
+
+	var cam_basis: Basis = camera.global_basis
+	var forward: Vector3 = Vector3(-cam_basis.z.x, 0.0, -cam_basis.z.z)
+	if forward.length_squared() < 0.0001:
+		# Camera looking straight down: its "up" points away from it on screen.
+		forward = Vector3(cam_basis.y.x, 0.0, cam_basis.y.z)
+	forward = forward.normalized()
+	var right: Vector3 = Vector3(cam_basis.x.x, 0.0, cam_basis.x.z).normalized()
+	return right * input.x - forward * input.y
+
+
+func _update_sprite(input: Vector2) -> void:
+	# Flip on screen-space input so "left" always faces left on screen.
+	# With no horizontal input, keep the last facing.
+	if input.x < -0.1:
+		_sprite.flip_h = true
+	elif input.x > 0.1:
+		_sprite.flip_h = false
+
+	var moving: bool = Vector2(velocity.x, velocity.z).length() > 0.1
+	_sprite.play(&"walk" if moving else &"idle")
