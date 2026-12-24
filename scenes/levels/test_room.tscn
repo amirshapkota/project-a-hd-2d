@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/levels/parts/block.tscn" id="1_block"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera/follow_camera.tscn" id="3_camera"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.55, 0.5, 0.42, 1)
@@ -78,7 +79,7 @@ material = SubResource("Mat_stone")
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector3(0, 0.05, 1)
 
-[node name="TempCamera" type="Camera3D" parent="."]
-position = Vector3(0, 10, 13)
-rotation = Vector3(-0.610865, 0, 0)
-fov = 40.0
+[node name="FollowCamera" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3_camera")]
+target = NodePath("../Player")
+bounds_min = Vector2(-2.5, -2)
+bounds_max = Vector2(2.5, 2)

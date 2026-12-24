@@ -50,7 +50,7 @@ script = ExtResource("1_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("Shape_body")
 
-[node name="Sprite" type="AnimatedSprite3D" parent="."]
+[node name="Sprite" type="AnimatedSprite3D" parent="." groups=["hd2d_sprites"]]
 offset = Vector2(0, 16)
 pixel_size = 0.0625
 billboard = 2
