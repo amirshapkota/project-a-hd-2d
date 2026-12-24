@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/vignette/vignette.gd" id="1_vignette"]
+[ext_resource type="Shader" path="res://scenes/effects/vignette/vignette.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="Mat_vignette"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+
+[node name="Vignette" type="CanvasLayer"]
+script = ExtResource("1_vignette")
+
+[node name="Rect" type="ColorRect" parent="."]
+material = SubResource("Mat_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -40,6 +40,17 @@ const SPRITE_GROUP: StringName = &"hd2d_sprites"
 ## drawn proportions on screen instead of looking squashed by the tilt.
 @export var stretch_sprites: bool = true
 
+@export_group("Depth of Field")
+## Blur near and far from the focus point for the miniature tilt-shift look.
+## This is the most expensive effect here; turn it off first on slow phones.
+@export var dof_enabled: bool = true
+## Overall blur strength.
+@export_range(0.0, 1.0, 0.01) var dof_blur_amount: float = 0.1
+## How far in front of and behind the focus point everything stays sharp.
+@export_range(0.0, 30.0, 0.1, "suffix:m") var dof_sharp_range: float = 4.0
+## How far beyond the sharp range it takes to reach full blur.
+@export_range(0.01, 30.0, 0.1, "suffix:m") var dof_transition: float = 6.0
+
 var _focus: Vector3
 
 
@@ -47,6 +58,8 @@ func _ready() -> void:
 	# This script already moves the camera smoothly every frame, so the engine
 	# must not interpolate it a second time.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if not attributes is CameraAttributesPractical:
+		attributes = CameraAttributesPractical.new()
 	if target != null:
 		_focus = _desired_focus()  # Start on the target instead of swooping in.
 	_apply()
@@ -81,6 +94,7 @@ func _apply() -> void:
 	fov = field_of_view
 	global_position = _focus + Vector3(0.0, sin(tilt_rad), cos(tilt_rad)) * distance
 	global_rotation = Vector3(-tilt_rad, 0.0, 0.0)
+	_apply_dof()
 
 	var stretch: float = 1.0 / cos(tilt_rad) if stretch_sprites else 1.0
 	for node: Node in get_tree().get_nodes_in_group(SPRITE_GROUP):
@@ -89,3 +103,17 @@ func _apply() -> void:
 			sprite.scale.y = stretch
 			# Snap to the new scale instead of blending into it over a physics tick.
 			sprite.reset_physics_interpolation()
+
+
+## Centres the sharp band on the focus point, which is always `distance` away.
+func _apply_dof() -> void:
+	var dof: CameraAttributesPractical = attributes as CameraAttributesPractical
+	if dof == null:
+		return
+	dof.dof_blur_far_enabled = dof_enabled
+	dof.dof_blur_near_enabled = dof_enabled
+	dof.dof_blur_amount = dof_blur_amount
+	dof.dof_blur_far_distance = distance + dof_sharp_range
+	dof.dof_blur_far_transition = dof_transition
+	dof.dof_blur_near_distance = maxf(distance - dof_sharp_range, 0.01)
+	dof.dof_blur_near_transition = dof_transition
