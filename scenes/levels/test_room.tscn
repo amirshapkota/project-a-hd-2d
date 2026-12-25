@@ -8,20 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_bounds.tscn" id="6_bounds"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_controls.tscn" id="7_touch"]
 [ext_resource type="Script" path="res://scripts/room_environment.gd" id="8_env"]
-
-[sub_resource type="Environment" id="Env_room"]
-background_mode = 1
-background_color = Color(0.04, 0.04, 0.05, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.56, 0.53, 0.49, 1)
-ambient_light_energy = 0.8
-tonemap_mode = 2
-adjustment_enabled = true
-adjustment_contrast = 1.08
-adjustment_saturation = 1.12
-glow_enabled = true
-glow_intensity = 3.0
-glow_hdr_threshold = 0.9
+[ext_resource type="Environment" path="res://scenes/levels/parts/warm_interior_environment.tres" id="9_envres"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.55, 0.5, 0.42, 1)
@@ -177,7 +164,7 @@ bounds = NodePath("../CameraBounds")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Lighting"]
 script = ExtResource("8_env")
-environment = SubResource("Env_room")
+environment = ExtResource("9_envres")
 
 [node name="Sun" type="DirectionalLight3D" parent="Lighting"]
 rotation = Vector3(-0.872665, -0.523599, 0)

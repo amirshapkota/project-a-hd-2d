@@ -2,10 +2,29 @@
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_placeholder.png" id="2_sheet"]
+[ext_resource type="PackedScene" path="res://scenes/components/health/health_component.tscn" id="3_health"]
+[ext_resource type="PackedScene" path="res://scenes/components/hurtbox/hurtbox.tscn" id="4_hurtbox"]
+[ext_resource type="PackedScene" path="res://scenes/components/knockback/knockback_component.tscn" id="5_knockback"]
+[ext_resource type="PackedScene" path="res://scenes/components/hit_flash/hit_flash.tscn" id="6_flash"]
+[ext_resource type="PackedScene" path="res://scenes/components/respawn/respawn_on_death.tscn" id="7_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/components/hitbox/hitbox.tscn" id="8_hitbox"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="9_attack"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
 height = 1.6
+
+[sub_resource type="CapsuleShape3D" id="Shape_hurt"]
+radius = 0.4
+height = 1.6
+
+[sub_resource type="BoxShape3D" id="Shape_attack"]
+size = Vector3(1.4, 1.2, 1.2)
+
+[sub_resource type="Resource" id="Attack_test"]
+script = ExtResource("9_attack")
+damage = 1
+knockback = 5.0
 
 [sub_resource type="Gradient" id="Gradient_blob"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -78,3 +97,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 size = Vector3(1, 1, 1)
 texture_albedo = SubResource("Tex_blob")
 cull_mask = 1
+
+[node name="Health" parent="." instance=ExtResource("3_health")]
+max_health = 6
+invincibility_time = 1.0
+
+[node name="Hurtbox" parent="." node_paths=PackedStringArray("health") instance=ExtResource("4_hurtbox")]
+collision_layer = 4
+health = NodePath("../Health")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_hurt")
+
+[node name="Knockback" parent="." node_paths=PackedStringArray("health") instance=ExtResource("5_knockback")]
+health = NodePath("../Health")
+
+[node name="HitFlash" parent="." node_paths=PackedStringArray("health", "targets") instance=ExtResource("6_flash")]
+health = NodePath("../Health")
+targets = [NodePath("../Sprite")]
+
+[node name="RespawnOnDeath" parent="." node_paths=PackedStringArray("health") instance=ExtResource("7_respawn")]
+health = NodePath("../Health")
+
+[node name="AttackPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="AttackHitbox" parent="AttackPivot" instance=ExtResource("8_hitbox")]
+attack = SubResource("Attack_test")
+active = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackPivot/AttackHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.8)
+shape = SubResource("Shape_attack")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/touch_controls/touch_controls.gd" id="1_controls"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls/touch_button.tscn" id="3_button"]
+[ext_resource type="Script" path="res://scenes/ui/safe_area/safe_area.gd" id="4_safe"]
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 10
@@ -19,6 +20,7 @@ offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("4_safe")
 
 [node name="VirtualJoystick" type="VirtualJoystick" parent="SafeArea"]
 layout_mode = 1
