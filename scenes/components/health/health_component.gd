@@ -20,6 +20,9 @@ signal invincibility_changed(active: bool)
 
 var current_health: int = 0
 var is_dead: bool = false
+## Whether the current invincibility should be shown by blinking. Hits and
+## respawns blink; a dodge's invincibility does not.
+var invincibility_blinks: bool = false
 var _invincible_left: float = 0.0
 
 
@@ -65,9 +68,11 @@ func revive(health: int = -1) -> void:
 
 
 ## Makes this entity ignore hits for `duration` seconds, e.g. during a dodge roll.
-## Never shortens invincibility that is already running.
-func start_invincibility(duration: float) -> void:
+## Never shortens invincibility that is already running. `blink` tells HitFlash
+## whether to show it.
+func start_invincibility(duration: float, blink: bool = true) -> void:
 	if duration > _invincible_left:
+		invincibility_blinks = blink
 		_set_invincible_left(duration)
 
 

@@ -13,6 +13,10 @@
 [ext_resource type="PackedScene" path="res://scenes/props/training_dummy/training_dummy.tscn" id="11_dummy"]
 [ext_resource type="PackedScene" path="res://scenes/props/breakable/breakable_crate.tscn" id="12_crate"]
 [ext_resource type="PackedScene" path="res://scenes/props/spikes/spikes.tscn" id="13_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/debug/character_switcher/character_switcher.tscn" id="14_switcher"]
+[ext_resource type="Script" path="res://scripts/characters/character_profile.gd" id="15_profile"]
+[ext_resource type="Resource" path="res://data/characters/ren.tres" id="16_ren"]
+[ext_resource type="Resource" path="res://data/characters/warden.tres" id="17_warden"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.52, 0.5, 0.45, 1)
@@ -106,3 +110,7 @@ position = Vector3(7, 0, -10.3)
 player_health = NodePath("../Player/Health")
 
 [node name="TouchControls" parent="." instance=ExtResource("9_touch")]
+
+[node name="CharacterSwitcher" parent="." node_paths=PackedStringArray("player") instance=ExtResource("14_switcher")]
+player = NodePath("../Player")
+characters = Array[ExtResource("15_profile")]([ExtResource("16_ren"), ExtResource("17_warden")])

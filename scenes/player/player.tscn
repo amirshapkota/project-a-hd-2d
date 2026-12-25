@@ -1,14 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player_placeholder.png" id="2_sheet"]
+[ext_resource type="Resource" path="res://data/characters/ren.tres" id="2_ren"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/ren/ren_frames.tres" id="2_ren_frames"]
 [ext_resource type="PackedScene" path="res://scenes/components/health/health_component.tscn" id="3_health"]
 [ext_resource type="PackedScene" path="res://scenes/components/hurtbox/hurtbox.tscn" id="4_hurtbox"]
 [ext_resource type="PackedScene" path="res://scenes/components/knockback/knockback_component.tscn" id="5_knockback"]
 [ext_resource type="PackedScene" path="res://scenes/components/hit_flash/hit_flash.tscn" id="6_flash"]
 [ext_resource type="PackedScene" path="res://scenes/components/respawn/respawn_on_death.tscn" id="7_respawn"]
 [ext_resource type="PackedScene" path="res://scenes/components/hitbox/hitbox.tscn" id="8_hitbox"]
-[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="9_attack"]
+[ext_resource type="PackedScene" path="res://scenes/components/combat/combat_controller.tscn" id="9_combat"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -19,12 +20,7 @@ radius = 0.4
 height = 1.6
 
 [sub_resource type="BoxShape3D" id="Shape_attack"]
-size = Vector3(1.4, 1.2, 1.2)
-
-[sub_resource type="Resource" id="Attack_test"]
-script = ExtResource("9_attack")
-damage = 1
-knockback = 5.0
+size = Vector3(1.2, 1, 1.4)
 
 [sub_resource type="Gradient" id="Gradient_blob"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -37,44 +33,11 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="AtlasTexture" id="Atlas_idle"]
-atlas = ExtResource("2_sheet")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Atlas_walk1"]
-atlas = ExtResource("2_sheet")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Atlas_walk2"]
-atlas = ExtResource("2_sheet")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_idle")
-}],
-"loop": true,
-"name": &"idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_walk1")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_walk2")
-}],
-"loop": true,
-"name": &"walk",
-"speed": 6.0
-}]
-
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_player")
+character = ExtResource("2_ren")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
@@ -88,7 +51,7 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture_filter = 0
-sprite_frames = SubResource("SpriteFrames_player")
+sprite_frames = ExtResource("2_ren_frames")
 animation = &"idle"
 autoplay = "idle"
 
@@ -124,9 +87,13 @@ health = NodePath("../Health")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 
 [node name="AttackHitbox" parent="AttackPivot" instance=ExtResource("8_hitbox")]
-attack = SubResource("Attack_test")
 active = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AttackPivot/AttackHitbox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
 shape = SubResource("Shape_attack")
+
+[node name="Combat" parent="." node_paths=PackedStringArray("hitbox", "pivot", "health") instance=ExtResource("9_combat")]
+hitbox = NodePath("../AttackPivot/AttackHitbox")
+pivot = NodePath("../AttackPivot")
+health = NodePath("../Health")

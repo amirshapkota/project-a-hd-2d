@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="MoveSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_set.gd" id="1_moveset"]
+[ext_resource type="Script" path="res://scripts/combat/attack_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_attack"]
+[ext_resource type="Script" path="res://scripts/combat/dodge_data.gd" id="4_dodge"]
+
+[sub_resource type="Resource" id="Hit1"]
+script = ExtResource("3_attack")
+damage = 1
+knockback = 5.0
+
+[sub_resource type="Resource" id="Move1"]
+script = ExtResource("2_move")
+attack = SubResource("Hit1")
+animation = &"attack_1"
+startup = 0.16
+active = 0.1
+recovery = 0.3
+chain_from = 0.18
+combo_window = 0.3
+hitbox_size = Vector3(1,1,2)
+hitbox_distance = 1.2
+lunge_speed = 0.0
+lunge_time = 0.0
+
+[sub_resource type="Resource" id="Hit2"]
+script = ExtResource("3_attack")
+damage = 1
+knockback = 5.0
+
+[sub_resource type="Resource" id="Move2"]
+script = ExtResource("2_move")
+attack = SubResource("Hit2")
+animation = &"attack_2"
+startup = 0.16
+active = 0.1
+recovery = 0.32
+chain_from = 0.18
+combo_window = 0.3
+hitbox_size = Vector3(2,1,1.6)
+hitbox_distance = 1.2
+lunge_speed = 0.0
+lunge_time = 0.0
+
+[sub_resource type="Resource" id="Hit3"]
+script = ExtResource("3_attack")
+damage = 2
+knockback = 8.0
+
+[sub_resource type="Resource" id="Move3"]
+script = ExtResource("2_move")
+attack = SubResource("Hit3")
+animation = &"attack_3"
+startup = 0.24
+active = 0.12
+recovery = 0.45
+chain_from = 0.45
+combo_window = 0.0
+hitbox_size = Vector3(1,1,2.4)
+hitbox_distance = 1.4
+lunge_speed = 2.0
+lunge_time = 0.15
+
+[sub_resource type="Resource" id="Dodge"]
+script = ExtResource("4_dodge")
+speed = 7.0
+duration = 0.18
+invincibility = 0.0
+cooldown = 0.35
+idle_direction = 1
+cancels_attack_recovery = true
+
+[resource]
+script = ExtResource("1_moveset")
+combo = Array[ExtResource("2_move")]([SubResource("Move1"), SubResource("Move2"), SubResource("Move3")])
+dodge = SubResource("Dodge")
+damage_per_weapon_level = 1

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/character_profile.gd" id="1_profile"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/characters/warden/warden_frames.tres" id="2_frames"]
+[ext_resource type="Resource" path="res://data/combat/warden_move_set.tres" id="3_moves"]
+
+[resource]
+script = ExtResource("1_profile")
+display_name = "The Warden"
+sprite_frames = ExtResource("2_frames")
+move_set = ExtResource("3_moves")
+move_speed = 5.0
+acceleration = 45.0
+friction = 35.0

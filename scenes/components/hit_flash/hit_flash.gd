@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 			_set_flash(false)
 		return
 
-	if blink_while_invincible and health != null and health.is_invincible() and not health.is_dead:
+	if blink_while_invincible and health != null and health.is_invincible() and health.invincibility_blinks and not health.is_dead:
 		_blink_clock += delta
 		_set_visible(fmod(_blink_clock, blink_interval * 2.0) < blink_interval)
 	elif _blink_clock > 0.0:

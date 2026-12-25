@@ -1,51 +1,61 @@
 class_name Player
 extends CharacterBody3D
-## Top-down player movement. Input is read relative to the active camera, so
-## "move_up" always walks away from it, whatever angle the camera is at.
+## The playable character. Which hero it is (Ren or the Warden) comes from a
+## CharacterProfile: sprites, movement feel and MoveSet. Input is read relative
+## to the active camera, so "move_up" always walks away from it.
 ##
 ## All movement happens in _physics_process, so with physics interpolation on
 ## the engine draws the player smoothly between ticks. To move the player
 ## instantly (spawns, doors, respawns), use teleport_to() rather than setting
 ## the position directly, or it will visibly slide to the new spot.
 
-## Top speed in metres per second.
-@export var speed: float = 4.0
-## How quickly the player reaches top speed, in m/s².
-@export var acceleration: float = 30.0
-## How quickly the player stops when there is no input, in m/s².
-@export var friction: float = 25.0
+signal character_changed(profile: CharacterProfile)
 
-# TEMPORARY test attack for the health system. Step 2 replaces it with the
-# sword combo; these exports go away then.
-@export_group("Test Attack (temporary)")
-@export_range(0.01, 1.0, 0.01, "suffix:s") var test_attack_active_time: float = 0.12
-@export_range(0.05, 2.0, 0.01, "suffix:s") var test_attack_cooldown: float = 0.35
+## Who the player is right now. Can be swapped at any time.
+@export var character: CharacterProfile:
+	set(value):
+		character = value
+		_apply_character()
 
-## Flat world direction the player last moved in. Attacks go this way.
+## Flat world direction the player faces. Attacks go this way unless the stick aims them.
 var facing: Vector3 = Vector3.RIGHT
-var _test_attack_left: float = 0.0
-var _test_cooldown_left: float = 0.0
 
 @onready var _sprite: AnimatedSprite3D = $Sprite
 @onready var _knockback: KnockbackComponent = $Knockback
-@onready var _attack_pivot: Node3D = $AttackPivot
-@onready var _attack_hitbox: Hitbox = $AttackPivot/AttackHitbox
+@onready var _combat: CombatController = $Combat
+@onready var _health: HealthComponent = $Health
+
+
+func _ready() -> void:
+	_health.died.connect(_combat.cancel)
+	_combat.attack_started.connect(func(_move: AttackMove, _index: int) -> void: facing = _combat.direction)
+	_combat.dodge_started.connect(func(_dodge: DodgeData) -> void: _face_dodge())
+	_apply_character()
 
 
 func _physics_process(delta: float) -> void:
 	# get_vector applies each action's deadzone and keeps analog stick strength.
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var direction: Vector3 = _camera_relative(input)
-	if direction != Vector3.ZERO:
-		facing = direction.normalized()
+	if Input.is_action_just_pressed(&"attack"):
+		_combat.press_attack()
+	if Input.is_action_just_pressed(&"dodge"):
+		_combat.press_dodge()
 
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 	if _knockback.is_active():
-		horizontal = _knockback.velocity  # Staggered: the hit decides where we go.
-	elif direction != Vector3.ZERO:
-		horizontal = horizontal.move_toward(direction * speed, acceleration * delta)
+		_combat.cancel()  # Being hit interrupts attacks and dodges.
+		horizontal = _knockback.velocity
 	else:
-		horizontal = horizontal.move_toward(Vector3.ZERO, friction * delta)
+		_combat.tick(delta, direction, facing)
+		if _combat.overrides_motion():
+			horizontal = _combat.motion
+		else:
+			if direction != Vector3.ZERO:
+				facing = direction.normalized()
+				horizontal = horizontal.move_toward(direction * character.move_speed, character.acceleration * delta)
+			else:
+				horizontal = horizontal.move_toward(Vector3.ZERO, character.friction * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 
@@ -53,8 +63,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	move_and_slide()
-	_update_test_attack(delta)
-	_update_sprite(input)
+	_update_sprite()
 
 
 ## Moves the player instantly, without interpolating from the old position.
@@ -62,6 +71,15 @@ func teleport_to(new_position: Vector3) -> void:
 	global_position = new_position
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
+
+
+func _apply_character() -> void:
+	if not is_node_ready() or character == null:
+		return
+	_combat.move_set = character.move_set
+	_sprite.sprite_frames = character.sprite_frames
+	_sprite.play(&"idle")
+	character_changed.emit(character)
 
 
 ## Turns 2D stick/WASD input into a world direction on the ground plane,
@@ -81,28 +99,33 @@ func _camera_relative(input: Vector2) -> Vector3:
 	return right * input.x - forward * input.y
 
 
-## TEMPORARY: one quick swing in the facing direction on "attack".
-func _update_test_attack(delta: float) -> void:
-	# Point the hitbox's -Z (its front) along `facing`.
-	_attack_pivot.rotation.y = atan2(-facing.x, -facing.z)
-	_test_cooldown_left = maxf(_test_cooldown_left - delta, 0.0)
-	if _test_attack_left > 0.0:
-		_test_attack_left -= delta
-		if _test_attack_left <= 0.0:
-			_attack_hitbox.active = false
-	elif _test_cooldown_left <= 0.0 and Input.is_action_just_pressed(&"attack"):
-		_attack_hitbox.active = true
-		_test_attack_left = test_attack_active_time
-		_test_cooldown_left = test_attack_cooldown
+## A backstep keeps looking forward; rolls face where they go.
+func _face_dodge() -> void:
+	if _combat.direction.dot(facing) > -0.5:
+		facing = _combat.direction
 
 
-func _update_sprite(input: Vector2) -> void:
-	# Flip on screen-space input so "left" always faces left on screen.
-	# With no horizontal input, keep the last facing.
-	if input.x < -0.1:
+func _update_sprite() -> void:
+	# Flip by which way `facing` points on screen, so "left" always faces left.
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var screen_right: Vector3 = camera.global_basis.x if camera != null else Vector3.RIGHT
+	var side: float = facing.dot(screen_right)
+	if side < -0.1:
 		_sprite.flip_h = true
-	elif input.x > 0.1:
+	elif side > 0.1:
 		_sprite.flip_h = false
 
-	var moving: bool = Vector2(velocity.x, velocity.z).length() > 0.1
-	_sprite.play(&"walk" if moving else &"idle")
+	match _combat.state:
+		CombatController.State.STARTUP, CombatController.State.ACTIVE, CombatController.State.RECOVERY:
+			# Placeholder attack frames: wind-up during startup, strike pose after.
+			var animation: StringName = _combat.current_move.animation
+			if _sprite.animation != animation:
+				_sprite.animation = animation
+			_sprite.pause()
+			var last: int = _sprite.sprite_frames.get_frame_count(animation) - 1
+			_sprite.frame = 0 if _combat.state == CombatController.State.STARTUP else last
+		CombatController.State.DODGE:
+			_sprite.play(_combat.move_set.dodge.animation)
+		_:
+			var moving: bool = Vector2(velocity.x, velocity.z).length() > 0.1
+			_sprite.play(&"walk" if moving else &"idle")

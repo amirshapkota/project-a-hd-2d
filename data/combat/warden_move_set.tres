@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="MoveSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_set.gd" id="1_moveset"]
+[ext_resource type="Script" path="res://scripts/combat/attack_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_attack"]
+[ext_resource type="Script" path="res://scripts/combat/dodge_data.gd" id="4_dodge"]
+
+[sub_resource type="Resource" id="Hit1"]
+script = ExtResource("3_attack")
+damage = 2
+knockback = 4.0
+
+[sub_resource type="Resource" id="Move1"]
+script = ExtResource("2_move")
+attack = SubResource("Hit1")
+animation = &"attack_1"
+startup = 0.06
+active = 0.08
+recovery = 0.16
+chain_from = 0.06
+combo_window = 0.25
+hitbox_size = Vector3(1.2,1,1.6)
+hitbox_distance = 1.0
+lunge_speed = 3.0
+lunge_time = 0.08
+
+[sub_resource type="Resource" id="Hit2"]
+script = ExtResource("3_attack")
+damage = 2
+knockback = 4.0
+
+[sub_resource type="Resource" id="Move2"]
+script = ExtResource("2_move")
+attack = SubResource("Hit2")
+animation = &"attack_2"
+startup = 0.06
+active = 0.08
+recovery = 0.18
+chain_from = 0.06
+combo_window = 0.25
+hitbox_size = Vector3(1.6,1,1.6)
+hitbox_distance = 1.0
+lunge_speed = 3.0
+lunge_time = 0.08
+
+[sub_resource type="Resource" id="Hit3"]
+script = ExtResource("3_attack")
+damage = 4
+knockback = 10.0
+
+[sub_resource type="Resource" id="Move3"]
+script = ExtResource("2_move")
+attack = SubResource("Hit3")
+animation = &"attack_3"
+startup = 0.1
+active = 0.14
+recovery = 0.35
+chain_from = 0.35
+combo_window = 0.0
+hitbox_size = Vector3(1.2,1,2.2)
+hitbox_distance = 1.3
+lunge_speed = 12.0
+lunge_time = 0.16
+
+[sub_resource type="Resource" id="Dodge"]
+script = ExtResource("4_dodge")
+speed = 12.0
+duration = 0.32
+invincibility = 0.25
+cooldown = 0.4
+idle_direction = 0
+cancels_attack_recovery = true
+
+[resource]
+script = ExtResource("1_moveset")
+combo = Array[ExtResource("2_move")]([SubResource("Move1"), SubResource("Move2"), SubResource("Move3")])
+dodge = SubResource("Dodge")
+damage_per_weapon_level = 1
