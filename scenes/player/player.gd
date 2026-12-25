@@ -28,7 +28,7 @@ var facing: Vector3 = Vector3.RIGHT
 
 func _ready() -> void:
 	_health.died.connect(_combat.cancel)
-	_combat.attack_started.connect(func(_move: AttackMove, _index: int) -> void: facing = _combat.direction)
+	_combat.attack_started.connect(_on_attack_started)
 	_combat.dodge_started.connect(func(_dodge: DodgeData) -> void: _face_dodge())
 	_apply_character()
 
@@ -97,6 +97,11 @@ func _camera_relative(input: Vector2) -> Vector3:
 	forward = forward.normalized()
 	var right: Vector3 = Vector3(cam_basis.x.x, 0.0, cam_basis.x.z).normalized()
 	return right * input.x - forward * input.y
+
+
+func _on_attack_started(move: AttackMove, _index: int) -> void:
+	facing = _combat.direction
+	Audio.play_sfx(move.swing_sound)
 
 
 ## A backstep keeps looking forward; rolls face where they go.

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/autoloads/game_feel.gd" id="1_feel"]
+[ext_resource type="PackedScene" path="res://scenes/effects/hit_spark/hit_spark.tscn" id="2_spark"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit.wav" id="3_hit"]
+
+[node name="GameFeel" type="Node"]
+script = ExtResource("1_feel")
+hit_spark = ExtResource("2_spark")
+default_hit_sound = ExtResource("3_hit")

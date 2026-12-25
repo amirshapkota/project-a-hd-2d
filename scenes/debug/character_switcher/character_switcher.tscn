@@ -22,7 +22,7 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -380.0
+offset_left = -520.0
 grow_horizontal = 0
 mouse_filter = 2
 alignment = 2
@@ -50,3 +50,9 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 focus_mode = 0
 text = "Weapon +1 (F4)"
+
+[node name="Reset" type="Button" parent="SafeArea/Panel/Buttons"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+text = "Reset enemies (F6)"

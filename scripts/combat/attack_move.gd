@@ -8,6 +8,8 @@ extends Resource
 ## The sprite animation for this move. Frame 0 shows during startup, the last
 ## frame from the moment the hitbox goes live.
 @export var animation: StringName = &"attack_1"
+## Played when the swing starts (hit or miss).
+@export var swing_sound: AudioStream
 
 @export_group("Timing")
 @export_range(0.0, 2.0, 0.01, "suffix:s") var startup: float = 0.1

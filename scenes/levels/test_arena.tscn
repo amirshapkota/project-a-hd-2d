@@ -17,6 +17,10 @@
 [ext_resource type="Script" path="res://scripts/characters/character_profile.gd" id="15_profile"]
 [ext_resource type="Resource" path="res://data/characters/ren.tres" id="16_ren"]
 [ext_resource type="Resource" path="res://data/characters/warden.tres" id="17_warden"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="18_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/thug.tres" id="19_thug"]
+[ext_resource type="Resource" path="res://data/enemies/ash_creature.tres" id="20_ash"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu/settings_menu.tscn" id="21_settings"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.52, 0.5, 0.45, 1)
@@ -111,6 +115,35 @@ player_health = NodePath("../Player/Health")
 
 [node name="TouchControls" parent="." instance=ExtResource("9_touch")]
 
-[node name="CharacterSwitcher" parent="." node_paths=PackedStringArray("player") instance=ExtResource("14_switcher")]
+[node name="CharacterSwitcher" parent="." node_paths=PackedStringArray("player", "enemies_root") instance=ExtResource("14_switcher")]
+enemies_root = NodePath("../Enemies")
 player = NodePath("../Player")
 characters = Array[ExtResource("15_profile")]([ExtResource("16_ren"), ExtResource("17_warden")])
+
+[node name="SettingsMenu" parent="." instance=ExtResource("21_settings")]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="ThugA" parent="Enemies" instance=ExtResource("18_enemy")]
+position = Vector3(-10, 0.05, 5)
+data = ExtResource("19_thug")
+
+[node name="ThugB" parent="Enemies" instance=ExtResource("18_enemy")]
+position = Vector3(-12, 0.05, -5)
+data = ExtResource("19_thug")
+
+[node name="ThugC" parent="Enemies" instance=ExtResource("18_enemy")]
+position = Vector3(-7, 0.05, 8)
+data = ExtResource("19_thug")
+
+[node name="AshA" parent="Enemies" instance=ExtResource("18_enemy")]
+position = Vector3(10, 0.05, -6)
+data = ExtResource("20_ash")
+
+[node name="AshB" parent="Enemies" instance=ExtResource("18_enemy")]
+position = Vector3(12, 0.05, 1)
+data = ExtResource("20_ash")
+
+[node name="AshC" parent="Enemies" instance=ExtResource("18_enemy")]
+position = Vector3(8, 0.05, 8)
+data = ExtResource("20_ash")

@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/settings_menu/settings_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scenes/ui/safe_area/safe_area.gd" id="2_safe"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.1, 0.09, 0.1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.62, 0.4, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="SettingsMenu" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_menu")
+
+[node name="SafeArea" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_safe")
+
+[node name="OpenButton" type="Button" parent="SafeArea"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 0
+offset_top = 40.0
+offset_right = 110.0
+offset_bottom = 80.0
+focus_mode = 0
+text = "Settings"
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Panel" type="PanelContainer" parent="Dim"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -130.0
+offset_right = 230.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Margin" type="MarginContainer" parent="Dim/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="Rows" type="VBoxContainer" parent="Dim/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Dim/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="ShakeRow" type="HBoxContainer" parent="Dim/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Dim/Panel/Margin/Rows/ShakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Screen shake"
+
+[node name="Slider" type="HSlider" parent="Dim/Panel/Margin/Rows/ShakeRow"]
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 4
+step = 10.0
+value = 100.0
+
+[node name="Value" type="Label" parent="Dim/Panel/Margin/Rows/ShakeRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="HitStop" type="CheckBox" parent="Dim/Panel/Margin/Rows"]
+layout_mode = 2
+button_pressed = true
+text = "Hit-stop (brief freeze on impact)"
+
+[node name="Close" type="Button" parent="Dim/Panel/Margin/Rows"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Close"

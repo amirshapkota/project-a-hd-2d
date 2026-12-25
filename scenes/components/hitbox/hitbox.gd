@@ -57,6 +57,9 @@ func _try_hit(area: Area3D) -> void:
 	if hurtbox.receive_hit(hit):
 		_already_hit.append(hurtbox)
 		hit_landed.emit(hurtbox, hit)
+		# Spark at chest height, on the side of the target facing the attacker.
+		var where: Vector3 = hurtbox.global_position + Vector3.UP * 1.0 - hit.knockback.normalized() * 0.35
+		GameFeel.hit_landed(hit, where)
 
 
 ## Flat direction from the attacker to the target, so knockback never lifts.

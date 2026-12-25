@@ -37,6 +37,14 @@ const SPRITE_GROUP: StringName = &"hd2d_sprites"
 ## Shrinks the box slightly so rounding never shows a sliver of the void.
 @export_range(0.0, 2.0, 0.01, "suffix:m") var bounds_margin: float = 0.05
 
+@export_group("Screen Shake")
+## Largest sideways jolt at full shake. The bounds keep this much margin so a
+## shake never reveals the void past the walls.
+@export_range(0.0, 2.0, 0.01, "suffix:m") var shake_max_offset: float = 0.5
+## How fast a shake dies down (trauma lost per second; 1 trauma = full shake).
+@export_range(0.1, 20.0, 0.1) var shake_decay: float = 3.0
+@export_range(1.0, 60.0, 0.5) var shake_frequency: float = 30.0
+
 @export_group("Sprites")
 ## Stretch sprites in SPRITE_GROUP vertically by 1/cos(tilt) so they keep their
 ## drawn proportions on screen instead of looking squashed by the tilt.
@@ -58,9 +66,13 @@ var _focus: Vector3
 var _area: PackedVector2Array
 var _area_key: Array = []
 var _warned_too_small: bool = false
+var _trauma: float = 0.0
+var _shake_time: float = 0.0
+var _shake_noise: FastNoiseLite = FastNoiseLite.new()
 
 
 func _ready() -> void:
+	GameFeel.shake_requested.connect(add_shake)
 	# This script already moves the camera smoothly every frame, so the engine
 	# must not interpolate it a second time.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -85,6 +97,21 @@ func _process(delta: float) -> void:
 	# resized or the player climbs to a different height.
 	_focus = _clamp_to_bounds(_focus)
 	_apply()
+	_update_shake(delta)
+
+
+## Adds camera shake, 0 to 1. Repeated hits stack up to full shake.
+func add_shake(strength: float) -> void:
+	_trauma = minf(_trauma + strength, 1.0)
+
+
+## Shake uses the built-in view offsets, so position and bounds maths are untouched.
+func _update_shake(delta: float) -> void:
+	_trauma = maxf(_trauma - shake_decay * delta, 0.0)
+	_shake_time += delta * shake_frequency
+	var amount: float = _trauma * shake_max_offset * Settings.screen_shake
+	h_offset = _shake_noise.get_noise_2d(_shake_time, 0.0) * amount
+	v_offset = _shake_noise.get_noise_2d(0.0, _shake_time) * amount
 
 
 func _desired_focus() -> Vector3:
@@ -115,7 +142,7 @@ func _clamp_to_bounds(focus: Vector3) -> Vector3:
 ## four screen corners still land inside the bounds box. Recomputed only when
 ## the screen shape, framing, focus height or box changes.
 func _get_allowed_area(focus_y: float) -> PackedVector2Array:
-	var box: AABB = bounds.get_box().grow(-bounds_margin)
+	var box: AABB = bounds.get_box().grow(-(bounds_margin + shake_max_offset * Settings.screen_shake))
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
 	var key: Array = [box, snappedf(focus_y, 0.01), tilt, field_of_view, distance, view_size, keep_aspect]
 	if key == _area_key:
