@@ -38,6 +38,7 @@ var _target_health: HealthComponent
 @onready var _hitbox: Hitbox = $AttackPivot/AttackHitbox
 @onready var _hitbox_shape: CollisionShape3D = $AttackPivot/AttackHitbox/CollisionShape3D
 @onready var _alert: Label3D = $Alert
+@onready var _agent: NavigationAgent3D = $Agent
 
 
 func _ready() -> void:
@@ -76,14 +77,14 @@ func _physics_process(delta: float) -> void:
 			elif to_point.length() < 0.3 or _state_time > 4.0:
 				_change_state(State.IDLE)
 			else:
-				desired = to_point.normalized() * data.wander_speed
+				desired = _steer_towards(_wander_target) * data.wander_speed
 		State.CHASE:
 			if not _target_alive() or distance > data.lose_interest_radius:
 				_change_state(State.IDLE)
 			elif distance <= data.attack_range and _cooldown_left <= 0.0:
 				_change_state(State.WIND_UP)
 			elif distance > data.attack_range * 0.8:
-				desired = to_target.normalized() * data.chase_speed
+				desired = _steer_towards(_target.global_position) * data.chase_speed
 		State.WIND_UP:
 			if _state_time >= data.wind_up:
 				_change_state(State.ATTACK)
@@ -130,6 +131,9 @@ func _change_state(new_state: State) -> void:
 		State.WANDER:
 			var angle: float = randf() * TAU
 			_wander_target = _home + Vector3(cos(angle), 0.0, sin(angle)) * randf() * data.wander_radius
+			if _navigation_ready():
+				# Snap to the nearest walkable spot, so it never wanders into a wall.
+				_wander_target = NavigationServer3D.map_get_closest_point(_agent.get_navigation_map(), _wander_target)
 		State.WIND_UP:
 			# Commit to a direction now: the player can see where it will strike.
 			var to_target: Vector3 = _flat_to_target()
@@ -189,6 +193,24 @@ func _target_alive() -> bool:
 
 func _notices_target(distance: float) -> bool:
 	return _target_alive() and distance <= data.detection_radius
+
+
+## Flat direction to walk in to reach `point`: along the navigation path around
+## obstacles when the level has a navigation mesh, otherwise straight at it.
+func _steer_towards(point: Vector3) -> Vector3:
+	var next: Vector3 = point
+	if _navigation_ready():
+		if _agent.target_position.distance_squared_to(point) > 0.25:
+			_agent.target_position = point
+		if not _agent.is_navigation_finished():
+			next = _agent.get_next_path_position()
+	var to_next: Vector3 = next - global_position
+	to_next.y = 0.0
+	return to_next.normalized() if to_next.length_squared() > 0.0001 else Vector3.ZERO
+
+
+func _navigation_ready() -> bool:
+	return NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0
 
 
 func _flat_to_target() -> Vector3:

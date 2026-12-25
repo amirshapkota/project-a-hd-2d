@@ -10,7 +10,10 @@ signal respawned
 @export var body: Node3D
 ## Where to come back. Leave empty to return to where the body started.
 @export var respawn_point: Node3D
-@export_range(0.0, 10.0, 0.1, "suffix:s") var respawn_delay: float = 1.5
+## How long the body stays visible after dying, so its death animation can play.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var death_display_time: float = 1.2
+## Time out of play (hidden) before coming back.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var respawn_delay: float = 1.0
 @export_range(0.0, 10.0, 0.1, "suffix:s") var invincibility_after_respawn: float = 1.5
 
 var _start_transform: Transform3D
@@ -24,6 +27,7 @@ func _ready() -> void:
 
 
 func _on_died() -> void:
+	await get_tree().create_timer(death_display_time, false).timeout
 	# Disabling the body also stops its physics, collisions and hurtbox, and
 	# every child node, including this one. The timer below still runs because
 	# it belongs to the SceneTree.

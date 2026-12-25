@@ -26,6 +26,9 @@ enum State { IDLE, STARTUP, ACTIVE, RECOVERY, DODGE }
 @export var health: HealthComponent
 ## How long a button press is remembered while busy.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var input_buffer: float = 0.25
+## Snaps attack and dodge directions to this many directions, so the hitbox
+## lines up with the drawn attack pose (8 for 8-direction sprites). 0 = free aim.
+@export_range(0, 16, 1) var snap_directions: int = 8
 
 var state: State = State.IDLE
 ## The combo hit in progress (or the last one), or null.
@@ -145,7 +148,7 @@ func _start_attack(index: int, move_dir: Vector3, facing: Vector3) -> void:
 	_combo_index = index
 	current_move = move_set.combo[index]
 	# Re-aim each hit with the stick; otherwise keep facing.
-	direction = (move_dir if move_dir != Vector3.ZERO else facing).normalized()
+	direction = _snap((move_dir if move_dir != Vector3.ZERO else facing).normalized())
 	_action_time = 0.0
 	if pivot != null:
 		pivot.rotation.y = atan2(-direction.x, -direction.z)
@@ -164,11 +167,21 @@ func _start_dodge(move_dir: Vector3, facing: Vector3) -> void:
 		direction = -facing.normalized()
 	else:
 		direction = facing.normalized()
+	direction = _snap(direction)
 	_action_time = 0.0
 	if health != null and dodge.invincibility > 0.0:
 		health.start_invincibility(dodge.invincibility, false)
 	_enter(State.DODGE)
 	dodge_started.emit(dodge)
+
+
+## Rounds a flat direction to the nearest of `snap_directions` evenly spaced ones.
+func _snap(dir: Vector3) -> Vector3:
+	if snap_directions <= 0 or dir == Vector3.ZERO:
+		return dir
+	var step: float = TAU / snap_directions
+	var angle: float = roundf(atan2(dir.z, dir.x) / step) * step
+	return Vector3(cos(angle), 0.0, sin(angle))
 
 
 func _enter(new_state: State) -> void:

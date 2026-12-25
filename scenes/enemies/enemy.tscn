@@ -92,3 +92,9 @@ active = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AttackPivot/AttackHitbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
 shape = SubResource("Shape_attack")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+path_height_offset = 0.5
+radius = 0.45

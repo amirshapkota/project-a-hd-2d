@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Project A"
-run/main_scene="res://scenes/levels/test_arena.tscn"
+run/main_scene="res://scenes/levels/sandbox/karsa_sandbox.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 

@@ -4,7 +4,11 @@ extends Resource
 ## scene swaps profiles to become Ren or the Warden.
 
 @export var display_name: String = ""
+## 8-direction animations named "<action>_<view>" (see DirectionalSprite).
 @export var sprite_frames: SpriteFrames
+## Shifts the sprite so the feet stand on the ground. For 64x64 frames with the
+## feet on row 60, that is 28 px up.
+@export var sprite_offset: Vector2 = Vector2(0, 28)
 @export var move_set: MoveSet
 
 @export_group("Movement")

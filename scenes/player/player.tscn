@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/components/respawn/respawn_on_death.tscn" id="7_respawn"]
 [ext_resource type="PackedScene" path="res://scenes/components/hitbox/hitbox.tscn" id="8_hitbox"]
 [ext_resource type="PackedScene" path="res://scenes/components/combat/combat_controller.tscn" id="9_combat"]
+[ext_resource type="Script" path="res://scenes/components/directional_sprite/directional_sprite.gd" id="10_dirsprite"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.35
@@ -45,15 +46,16 @@ shape = SubResource("Shape_body")
 
 [node name="Sprite" type="AnimatedSprite3D" parent="." groups=["hd2d_sprites"]]
 layers = 2
-offset = Vector2(0, 16)
+offset = Vector2(0, 28)
 pixel_size = 0.0625
 billboard = 2
 shaded = true
 alpha_cut = 1
 texture_filter = 0
 sprite_frames = ExtResource("2_ren_frames")
-animation = &"idle"
-autoplay = "idle"
+animation = &"idle_s"
+autoplay = "idle_s"
+script = ExtResource("10_dirsprite")
 
 [node name="BlobShadow" type="Decal" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

@@ -1,38 +1,30 @@
-[gd_resource type="Resource" script_class="MoveSet" format=3]
+[gd_resource type="Resource" script_class="MoveSet" format=3 uid="uid://yt878q4npv27"]
 
-[ext_resource type="Script" path="res://scripts/combat/move_set.gd" id="1_moveset"]
-[ext_resource type="Script" path="res://scripts/combat/attack_move.gd" id="2_move"]
-[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_attack"]
-[ext_resource type="Script" path="res://scripts/combat/dodge_data.gd" id="4_dodge"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/swing_heavy.wav" id="5_swing"]
+[ext_resource type="Script" uid="uid://dy7kqbopqc0cy" path="res://scripts/combat/move_set.gd" id="1_moveset"]
+[ext_resource type="Script" uid="uid://dw81rg4auvhu5" path="res://scripts/combat/attack_move.gd" id="2_move"]
+[ext_resource type="Script" uid="uid://b00h8ivfjf6h" path="res://scripts/combat/attack_data.gd" id="3_attack"]
+[ext_resource type="Script" uid="uid://c5mcadub6dni0" path="res://scripts/combat/dodge_data.gd" id="4_dodge"]
+[ext_resource type="AudioStream" uid="uid://bv0wb30t0htrc" path="res://assets/audio/sfx/swing_heavy.wav" id="5_swing"]
 
 [sub_resource type="Resource" id="Hit1"]
 script = ExtResource("3_attack")
-damage = 1
 knockback = 5.0
-hit_stop = 0.05
 screen_shake = 0.15
 
 [sub_resource type="Resource" id="Move1"]
 script = ExtResource("2_move")
 attack = SubResource("Hit1")
-animation = &"attack_1"
 swing_sound = ExtResource("5_swing")
 startup = 0.16
-active = 0.1
 recovery = 0.3
 chain_from = 0.18
 combo_window = 0.3
-hitbox_size = Vector3(1,1,2)
+hitbox_size = Vector3(1, 1, 2)
 hitbox_distance = 1.2
-lunge_speed = 0.0
-lunge_time = 0.0
 
 [sub_resource type="Resource" id="Hit2"]
 script = ExtResource("3_attack")
-damage = 1
 knockback = 5.0
-hit_stop = 0.05
 screen_shake = 0.15
 
 [sub_resource type="Resource" id="Move2"]
@@ -41,14 +33,11 @@ attack = SubResource("Hit2")
 animation = &"attack_2"
 swing_sound = ExtResource("5_swing")
 startup = 0.16
-active = 0.1
 recovery = 0.32
 chain_from = 0.18
 combo_window = 0.3
-hitbox_size = Vector3(2,1,1.6)
+hitbox_size = Vector3(2, 1, 1.6)
 hitbox_distance = 1.2
-lunge_speed = 0.0
-lunge_time = 0.0
 
 [sub_resource type="Resource" id="Hit3"]
 script = ExtResource("3_attack")
@@ -67,7 +56,7 @@ active = 0.12
 recovery = 0.45
 chain_from = 0.45
 combo_window = 0.0
-hitbox_size = Vector3(1,1,2.4)
+hitbox_size = Vector3(1, 1, 2.4)
 hitbox_distance = 1.4
 lunge_speed = 2.0
 lunge_time = 0.15
@@ -76,13 +65,10 @@ lunge_time = 0.15
 script = ExtResource("4_dodge")
 speed = 7.0
 duration = 0.18
-invincibility = 0.0
 cooldown = 0.35
 idle_direction = 1
-cancels_attack_recovery = true
 
 [resource]
 script = ExtResource("1_moveset")
 combo = Array[ExtResource("2_move")]([SubResource("Move1"), SubResource("Move2"), SubResource("Move3")])
 dodge = SubResource("Dodge")
-damage_per_weapon_level = 1

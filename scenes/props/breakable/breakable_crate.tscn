@@ -4,11 +4,13 @@
 [ext_resource type="PackedScene" path="res://scenes/components/health/health_component.tscn" id="2_health"]
 [ext_resource type="PackedScene" path="res://scenes/components/hurtbox/hurtbox.tscn" id="3_hurtbox"]
 [ext_resource type="PackedScene" path="res://scenes/components/hit_flash/hit_flash.tscn" id="4_flash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/crate_box.png" id="5_tex"]
 
 [sub_resource type="BoxMesh" id="Mesh_crate"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_crate"]
-albedo_color = Color(0.6, 0.4, 0.22, 1)
+albedo_texture = ExtResource("5_tex")
+texture_filter = 0
 roughness = 1.0
 
 [sub_resource type="BoxShape3D" id="Shape_crate"]

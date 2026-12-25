@@ -1,0 +1,23 @@
+[gd_resource type="ArrayMesh" format=4]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/grass_tuft.png" id="1_wecv7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hc7ql"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+cull_mode = 2
+albedo_texture = ExtResource("1_wecv7")
+texture_filter = 0
+
+[resource]
+_surfaces = [{
+"aabb": AABB(-0.35355338, 0, -0.35355338, 0.70710677, 0.75, 0.70710677),
+"attribute_data": PackedByteArray("AAAAAAAAgD8AAIA/AAAAAAAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAIA/AAAAAAAAgD8AAIA/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAA"),
+"format": 34359738391,
+"material": SubResource("StandardMaterial3D_hc7ql"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("8wS1vgAAAIDzBLW+8wS1PgAAQD/zBLU+8wS1PgAAAADzBLU+8wS1vgAAAIDzBLW+8wS1vgAAQD/zBLW+8wS1PgAAQD/zBLU+8wS1vgAAAIDzBLU+8wS1PgAAQD/zBLW+8wS1PgAAAADzBLW+8wS1vgAAAIDzBLU+8wS1vgAAQD/zBLU+8wS1PgAAQD/zBLW+/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
